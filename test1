@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой мини-создатель</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            resize: vertical;
+            font-size: 16px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .saved-items {
+            margin-top: 30px;
+        }
+        .item {
+            background: #f9f9f9;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #4CAF50;
+            border-radius: 3px;
+        }
+        .delete-btn {
+            background-color: #ff4444;
+            float: right;
+        }
+        .delete-btn:hover {
+            background-color: #cc0000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Создай что-нибудь своё!</h1>
+        
+        <textarea id="creatorInput" placeholder="Напиши что-нибудь..."></textarea>
+        
+        <button id="saveBtn">Сохранить</button>
+        <button id="clearBtn">Очистить поле</button>
+        
+        <div class="saved-items" id="savedItems">
+            <h2>Твои создания:</h2>
+            <!-- Сюда будут добавляться сохранённые элементы -->
+        </div>
+    </div>
+
+    <script>
+        const creatorInput = document.getElementById('creatorInput');
+        const saveBtn = document.getElementById('saveBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const savedItems = document.getElementById('savedItems');
+
+        // Загружаем сохранённые элементы при загрузке страницы
+        loadSavedItems();
+
+        // Обработчик кнопки «Сохранить»
+        saveBtn.addEventListener('click', function() {
+            const text = creatorInput.value.trim();
+            if (text) {
+                saveItem(text);
+                creatorInput.value = ''; // Очищаем поле ввода
+                loadSavedItems(); // Обновляем список
+            } else {
+                alert('Сначала напиши что-нибудь!');
+            }
+        });
+
+        // Обработчик кнопки «Очистить поле»
+        clearBtn.addEventListener('click', function() {
+            creatorInput.value = '';
+        });
+
+        // Функция сохранения элемента
+        function saveItem(text) {
+            let items = JSON.parse(localStorage.getItem('myCreations') || '[]');
+            items.push({
+                id: Date.now(), // Уникальный ID на основе времени
+                text: text,
+                date: new Date().toLocaleString('ru-RU')
+            });
+            localStorage.setItem('myCreations', JSON.stringify(items));
+        }
+
+        // Функция загрузки и отображения сохранённых элементов
+        function loadSavedItems() {
+            const items = JSON.parse(localStorage.getItem('myCreations') || '[]');
+            savedItems.innerHTML = '<h2>Твои создания:</h2>';
+            
+            if (items.length === 0) {
+                savedItems.innerHTML += '<p>Пока ничего не создано. Создай что-нибудь!</p>';
+                return;
+            }
+
+            items.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'item';
+                itemElement.innerHTML = `
+                    <p><strong>${item.text}</strong></p>
+                    <small>Создано: ${item.date}</small>
+                    <button class="delete-btn" onclick="deleteItem(${item.id})">Удалить</button>
+                `;
+                savedItems.appendChild(itemElement);
+            });
+        }
+
+        // Функция удаления элемента
+        window.deleteItem = function(id) {
+            let items = JSON.parse(localStorage.getItem('myCreations') || '[]');
+            items = items.filter(item => item.id !== id);
+            localStorage.setItem('myCreations', JSON.stringify(items));
+            loadSavedItems(); // Обновляем отображение
+        };
+    </script>
+</body>
+</html>
